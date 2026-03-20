@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מנהל משמרות</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1f2937;
+    --border: #30363d;
+    --border2: #3d4451;
+    --accent: #58a6ff;
+    --accent2: #388bfd;
+    --green: #3fb950;
+    --green-bg: #0f2c18;
+    --red: #f85149;
+    --red-bg: #2c0f0f;
+    --amber: #d29922;
+    --amber-bg: #2c1f0a;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --radius: 8px;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Rubik', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  header .subtitle { color: var(--text2); font-size: 13px; }
+
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'Rubik', sans-serif;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab { display: none; padding: 24px; max-width: 1100px; margin: 0 auto; }
+  .tab.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* Form elements */
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 120px; }
+  .form-group label { font-size: 12px; color: var(--text2); font-weight: 500; }
+  input[type=text], input[type=time], input[type=date], input[type=number], select, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: 'Rubik', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input[type=number] { width: 80px; }
+
+  /* Checkboxes */
+  .days-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .day-cb { display: flex; align-items: center; gap: 4px; }
+  .day-cb input { width: auto; accent-color: var(--accent); }
+  .day-cb label { font-size: 12px; color: var(--text2); cursor: pointer; }
+
+  /* Buttons */
+  .btn {
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Rubik', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent2); color: #fff; }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: transparent; border: 1px solid var(--border); color: var(--red); }
+  .btn-danger:hover { background: var(--red-bg); border-color: var(--red); }
+  .btn-run {
+    background: var(--green);
+    color: #000;
+    padding: 10px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+  .btn-run:hover { opacity: 0.9; }
+
+  /* Shift type item */
+  .shift-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .shift-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .shift-name-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .color-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .shift-meta {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+
+  /* Employee item */
+  .emp-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .emp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .emp-name { font-weight: 600; font-size: 15px; }
+  .emp-summary { font-size: 12px; color: var(--text2); }
+  .emp-details { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; display: none; }
+  .emp-details.open { display: block; }
+  .emp-details .form-row { margin-bottom: 10px; }
+  .collapse-icon { color: var(--text3); transition: transform 0.2s; }
+  .emp-header.open .collapse-icon { transform: rotate(90deg); }
+
+  /* Tag input */
+  .tag-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text2);
+  }
+  .tag .remove { cursor: pointer; color: var(--text3); font-size: 14px; line-height: 1; }
+  .tag .remove:hover { color: var(--red); }
+
+  /* Schedule results */
+  .schedule-table-wrap { overflow-x: auto; }
+  .schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 600px;
+  }
+  .schedule-table th {
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .schedule-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    vertical-align: top;
+  }
+  .schedule-table tr:hover td { background: var(--surface2); }
+  .sched-date { font-family: var(--mono); font-size: 12px; color: var(--text2); }
+  .sched-day { font-size: 11px; color: var(--text3); }
+  .sched-cell { min-width: 130px; }
+  .emp-chip {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 11px;
+    margin: 1px;
+  }
+  .understaffed td { border-right: 3px solid var(--red); }
+  .understaffed-badge {
+    font-size: 10px;
+    background: var(--red-bg);
+    color: var(--red);
+    border-radius: 3px;
+    padding: 1px 5px;
+    display: inline-block;
+  }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .stat-num { font-size: 24px; font-weight: 700; color: var(--accent); font-family: var(--mono); }
+  .stat-label { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .emp-load-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .emp-load-name { min-width: 100px; font-weight: 500; }
+  .load-bar-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; }
+  .load-bar { background: var(--accent); height: 100%; border-radius: 4px; transition: width 0.5s; }
+  .load-count { font-family: var(--mono); font-size: 12px; color: var(--text2); min-width: 30px; text-align: left; }
+
+  /* Alerts */
+  .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
+  .alert-warn { background: var(--amber-bg); border: 1px solid var(--amber); color: var(--amber); }
+  .alert-info { background: #0c1f3f; border: 1px solid var(--accent); color: var(--accent); }
+  .alert-success { background: var(--green-bg); border: 1px solid var(--green); color: var(--green); }
+
+  /* Misc */
+  .section-actions { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  .empty-state { text-align: center; color: var(--text3); padding: 32px; font-size: 13px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .week-header {
+    background: var(--bg);
+    color: var(--text3);
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 4px 12px;
+    letter-spacing: 1px;
+  }
+
+  /* Export button */
+  .export-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 600px) {
+    .tab { padding: 12px; }
+    nav { overflow-x: auto; }
+    header { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-size:22px">🗓</div>
+  <div>
+    <h1>מנהל משמרות</h1>
+    <div class="subtitle">שיבוץ אוטומטי על בסיס אילוצים</div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('tab-settings')">⚙ הגדרות</button>
+  <button class="tab-btn" onclick="switchTab('tab-employees')">👥 עובדים</button>
+  <button class="tab-btn" onclick="switchTab('tab-schedule')">📋 שיבוץ ותוצאות</button>
+</nav>
+
+<!-- TAB 1: Settings -->
+<div id="tab-settings" class="tab active">
+
+  <div class="card">
+    <div class="card-title">טווח שיבוצים</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>תאריך התחלה</label>
+        <input type="date" id="range-start">
+      </div>
+      <div class="form-group">
+        <label>תאריך סיום</label>
+        <input type="date" id="range-end">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">סוגי משמרות</div>
+    <div id="shift-types-list"></div>
+    <div class="section-actions">
+      <button class="btn btn-primary btn-sm" onclick="addShiftType()">+ הוסף משמרת</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- TAB 2: Employees -->
+<div id="tab-employees" class="tab">
+  <div class="card">
+    <div class="card-title">רשימת עובדים</div>
+    <div id="employees-list"></div>
+    <div class="section-actions">
+      <button class="btn btn-primary btn-sm" onclick="addEmployee()">+ הוסף עובד</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: Schedule -->
+<div id="tab-schedule" class="tab">
+  <div class="card" style="text-align:center">
+    <div style="font-size:32px; margin-bottom:8px">⚡</div>
+    <div style="font-size:16px; font-weight:600; margin-bottom:6px">שיבוץ אוטומטי</div>
+    <div style="color:var(--text2); font-size:13px; margin-bottom:16px">האלגוריתם ישבץ עובדים בהתאם לכל האילוצים שהוגדרו</div>
+    <button class="btn btn-run" onclick="runScheduler()">▶ הפעל שיבוץ</button>
+  </div>
+  <div id="schedule-output"></div>
+</div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────
+let state = {
+  dateRange: { start: '', end: '' },
+  shiftTypes: [],
+  employees: []
+};
+let nextShiftId = 1;
+let nextEmpId = 1;
+
+const DAYS_HE = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const DAYS_SHORT = ['א','ב','ג','ד','ה','ו','ש'];
+const SHIFT_COLORS = ['#58a6ff','#3fb950','#d29922','#f85149','#bc8cff','#39d0d8','#ff7b72'];
+
+// ─── TAB SWITCHING ────────────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── DATE RANGE ──────────────────────────────────────────────────────────
+document.getElementById('range-start').addEventListener('change', e => {
+  state.dateRange.start = e.target.value;
+});
+document.getElementById('range-end').addEventListener('change', e => {
+  state.dateRange.end = e.target.value;
+});
+
+// Set default range: current week (Sunday to Saturday)
+function initDefaultRange() {
+  const today = new Date();
+  const day = today.getDay();
+  const sun = new Date(today); sun.setDate(today.getDate() - day);
+  const sat = new Date(sun); sat.setDate(sun.getDate() + 6);
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById('range-start').value = fmt(sun);
+  document.getElementById('range-end').value = fmt(sat);
+  state.dateRange.start = fmt(sun);
+  state.dateRange.end = fmt(sat);
+}
+initDefaultRange();
+
+// ─── SHIFT TYPES ─────────────────────────────────────────────────────────
+function addShiftType(data) {
+  const id = nextShiftId++;
+  const shift = data || {
+    id, name: 'משמרת ' + id,
+    startTime: '08:00', endTime: '16:00',
+    requiredWorkers: 1,
+    applicableDays: [0,1,2,3,4], // Sun-Thu
+    color: SHIFT_COLORS[(id-1) % SHIFT_COLORS.length]
+  };
+  if (data) shift.id = id;
+  state.shiftTypes.push(shift);
+  renderShiftTypes();
+  return shift;
+}
+
+function removeShiftType(id) {
+  state.shiftTypes = state.shiftTypes.filter(s => s.id !== id);
+  state.employees.forEach(emp => {
+    emp.constraints.preferredShiftIds = emp.constraints.preferredShiftIds.filter(sid => sid !== id);
+  });
+  renderShiftTypes();
+  renderEmployees();
+}
+
+function renderShiftTypes() {
+  const el = document.getElementById('shift-types-list');
+  if (!state.shiftTypes.length) {
+    el.innerHTML = '<div class="empty-state">אין משמרות מוגדרות. לחץ על "+ הוסף משמרת"</div>';
+    return;
+  }
+  el.innerHTML = state.shiftTypes.map(s => `
+    <div class="shift-item" id="shift-${s.id}">
+      <div class="shift-item-header">
+        <div class="shift-name-badge">
+          <div class="color-dot" style="background:${s.color}"></div>
+          <input type="text" value="${escHtml(s.name)}" style="background:transparent;border:none;color:var(--text);font-weight:600;font-size:14px;font-family:'Rubik',sans-serif;padding:0;width:150px"
+            onchange="updateShift(${s.id},'name',this.value)">
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="removeShiftType(${s.id})">✕ הסר</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:0 0 auto">
+          <label>שעת התחלה</label>
+          <input type="time" value="${s.startTime}" onchange="updateShift(${s.id},'startTime',this.value)" style="width:110px">
+        </div>
+        <div class="form-group" style="flex:0 0 auto">
+          <label>שעת סיום</label>
+          <input type="time" value="${s.endTime}" onchange="updateShift(${s.id},'endTime',this.value)" style="width:110px">
+        </div>
+        <div class="form-group" style="flex:0 0 auto">
+          <label>עובדים נדרשים</label>
+          <input type="number" min="1" max="50" value="${s.requiredWorkers}" onchange="updateShift(${s.id},'requiredWorkers',parseInt(this.value))" style="width:80px">
+        </div>
+        <div class="form-group">
+          <label>ימי פעילות</label>
+          <div class="days-row">
+            ${DAYS_HE.map((d,i) => `
+              <div class="day-cb">
+                <input type="checkbox" id="sd-${s.id}-${i}" ${s.applicableDays.includes(i)?'checked':''}
+                  onchange="toggleShiftDay(${s.id},${i},this.checked)">
+                <label for="sd-${s.id}-${i}">${DAYS_SHORT[i]}</label>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateShift(id, field, val) {
+  const s = state.shiftTypes.find(s => s.id === id);
+  if (s) s[field] = val;
+}
+
+function toggleShiftDay(id, day, checked) {
+  const s = state.shiftTypes.find(s => s.id === id);
+  if (!s) return;
+  if (checked && !s.applicableDays.includes(day)) s.applicableDays.push(day);
+  if (!checked) s.applicableDays = s.applicableDays.filter(d => d !== day);
+}
+
+// ─── EMPLOYEES ────────────────────────────────────────────────────────────
+function addEmployee(data) {
+  const id = nextEmpId++;
+  const emp = data || {
+    id, name: 'עובד ' + id,
+    maxShiftsPerWeek: 5,
+    maxConsecutiveDays: 6,
+    constraints: {
+      unavailableWeekdays: [],
+      unavailableDates: [],
+      preferredShiftIds: [],
+      avoidEmployeeIds: []
+    }
+  };
+  if (data) emp.id = id;
+  state.employees.push(emp);
+  renderEmployees();
+}
+
+function removeEmployee(id) {
+  state.employees = state.employees.filter(e => e.id !== id);
+  state.employees.forEach(emp => {
+    emp.constraints.avoidEmployeeIds = emp.constraints.avoidEmployeeIds.filter(eid => eid !== id);
+  });
+  renderEmployees();
+}
+
+function renderEmployees() {
+  const el = document.getElementById('employees-list');
+  if (!state.employees.length) {
+    el.innerHTML = '<div class="empty-state">אין עובדים מוגדרים. לחץ על "+ הוסף עובד"</div>';
+    return;
+  }
+  el.innerHTML = state.employees.map(emp => {
+    const unavDaysStr = emp.constraints.unavailableWeekdays.map(d => DAYS_SHORT[d]).join(' ');
+    const summary = `מקס. ${emp.maxShiftsPerWeek} משמרות/שבוע` + (unavDaysStr ? ` · לא זמין: ${unavDaysStr}` : '');
+    return `
+    <div class="emp-item" id="emp-${emp.id}">
+      <div class="emp-header" onclick="toggleEmpDetails(${emp.id}, this)">
+        <div>
+          <div class="emp-name">${escHtml(emp.name)}</div>
+          <div class="emp-summary">${summary}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="collapse-icon">▶</span>
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();removeEmployee(${emp.id})">✕</button>
+        </div>
+      </div>
+      <div class="emp-details" id="emp-details-${emp.id}">
+        <div class="form-row">
+          <div class="form-group">
+            <label>שם עובד</label>
+            <input type="text" value="${escHtml(emp.name)}" onchange="updateEmp(${emp.id},'name',this.value)">
+          </div>
+          <div class="form-group" style="flex:0 0 auto">
+            <label>מקס. משמרות לשבוע</label>
+            <input type="number" min="0" max="14" value="${emp.maxShiftsPerWeek}" onchange="updateEmp(${emp.id},'maxShiftsPerWeek',parseInt(this.value))">
+          </div>
+          <div class="form-group" style="flex:0 0 auto">
+            <label>מקס. ימים רצופים</label>
+            <input type="number" min="1" max="14" value="${emp.maxConsecutiveDays}" onchange="updateEmp(${emp.id},'maxConsecutiveDays',parseInt(this.value))">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px">
+          <label>ימים קבועים לא זמין</label>
+          <div class="days-row" style="margin-top:6px">
+            ${DAYS_HE.map((d,i) => `
+              <div class="day-cb">
+                <input type="checkbox" id="ed-${emp.id}-${i}" ${emp.constraints.unavailableWeekdays.includes(i)?'checked':''}
+                  onchange="toggleEmpWeekday(${emp.id},${i},this.checked)">
+                <label for="ed-${emp.id}-${i}">${d}</label>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px">
+          <label>תאריכים ספציפיים לא זמין</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+            <input type="date" id="date-input-${emp.id}" style="width:160px">
+            <button class="btn btn-ghost btn-sm" onclick="addUnavailDate(${emp.id})">+ הוסף</button>
+          </div>
+          <div class="tag-list" id="unav-dates-${emp.id}">
+            ${emp.constraints.unavailableDates.map(d => `
+              <span class="tag">${d}<span class="remove" onclick="removeUnavailDate(${emp.id},'${d}')">×</span></span>`).join('')}
+          </div>
+        </div>
+
+        ${state.shiftTypes.length ? `
+        <div class="form-group" style="margin-bottom:10px">
+          <label>משמרות מועדפות</label>
+          <div class="days-row" style="margin-top:6px">
+            ${state.shiftTypes.map(s => `
+              <div class="day-cb">
+                <input type="checkbox" id="ps-${emp.id}-${s.id}" ${emp.constraints.preferredShiftIds.includes(s.id)?'checked':''}
+                  onchange="togglePrefShift(${emp.id},${s.id},this.checked)">
+                <label for="ps-${emp.id}-${s.id}" style="display:flex;align-items:center;gap:4px">
+                  <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${s.color}"></span>${escHtml(s.name)}
+                </label>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}
+
+        ${state.employees.filter(e => e.id !== emp.id).length ? `
+        <div class="form-group">
+          <label>עובדים להימנע מעבודה איתם</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+            <select id="avoid-sel-${emp.id}" style="flex:1">
+              <option value="">-- בחר עובד --</option>
+              ${state.employees.filter(e => e.id !== emp.id && !emp.constraints.avoidEmployeeIds.includes(e.id))
+                .map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('')}
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="addAvoidEmp(${emp.id})">+ הוסף</button>
+          </div>
+          <div class="tag-list" id="avoid-list-${emp.id}">
+            ${emp.constraints.avoidEmployeeIds.map(eid => {
+              const e = state.employees.find(e => e.id === eid);
+              return e ? `<span class="tag">${escHtml(e.name)}<span class="remove" onclick="removeAvoidEmp(${emp.id},${eid})">×</span></span>` : '';
+            }).join('')}
+          </div>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleEmpDetails(id, header) {
+  const d = document.getElementById('emp-details-' + id);
+  d.classList.toggle('open');
+  header.classList.toggle('open');
+}
+
+function updateEmp(id, field, val) {
+  const emp = state.employees.find(e => e.id === id);
+  if (emp) emp[field] = val;
+  if (field === 'name') renderEmployees(); // re-render to update name display
+}
+
+function toggleEmpWeekday(id, day, checked) {
+  const emp = state.employees.find(e => e.id === id);
+  if (!emp) return;
+  if (checked && !emp.constraints.unavailableWeekdays.includes(day)) emp.constraints.unavailableWeekdays.push(day);
+  if (!checked) emp.constraints.unavailableWeekdays = emp.constraints.unavailableWeekdays.filter(d => d !== day);
+}
+
+function addUnavailDate(empId) {
+  const input = document.getElementById('date-input-' + empId);
+  const val = input.value;
+  if (!val) return;
+  const emp = state.employees.find(e => e.id === empId);
+  if (!emp || emp.constraints.unavailableDates.includes(val)) return;
+  emp.constraints.unavailableDates.push(val);
+  input.value = '';
+  renderEmployees();
+}
+
+function removeUnavailDate(empId, date) {
+  const emp = state.employees.find(e => e.id === empId);
+  if (emp) emp.constraints.unavailableDates = emp.constraints.unavailableDates.filter(d => d !== date);
+  renderEmployees();
+}
+
+function togglePrefShift(empId, shiftId, checked) {
+  const emp = state.employees.find(e => e.id === empId);
+  if (!emp) return;
+  if (checked && !emp.constraints.preferredShiftIds.includes(shiftId)) emp.constraints.preferredShiftIds.push(shiftId);
+  if (!checked) emp.constraints.preferredShiftIds = emp.constraints.preferredShiftIds.filter(s => s !== shiftId);
+}
+
+function addAvoidEmp(empId) {
+  const sel = document.getElementById('avoid-sel-' + empId);
+  const avoidId = parseInt(sel.value);
+  if (!avoidId) return;
+  const emp = state.employees.find(e => e.id === empId);
+  if (!emp || emp.constraints.avoidEmployeeIds.includes(avoidId)) return;
+  emp.constraints.avoidEmployeeIds.push(avoidId);
+  renderEmployees();
+}
+
+function removeAvoidEmp(empId, avoidId) {
+  const emp = state.employees.find(e => e.id === empId);
+  if (emp) emp.constraints.avoidEmployeeIds = emp.constraints.avoidEmployeeIds.filter(id => id !== avoidId);
+  renderEmployees();
+}
+
+// ─── SCHEDULER ───────────────────────────────────────────────────────────
+function getWeekKey(date) {
+  const d = new Date(date);
+  d.setHours(0,0,0,0);
+  // Get Sunday of week
+  const day = d.getDay();
+  d.setDate(d.getDate() - day);
+  return d.toISOString().split('T')[0];
+}
+
+function runScheduler() {
+  const { dateRange, shiftTypes, employees } = state;
+  const output = document.getElementById('schedule-output');
+
+  // Validation
+  if (!dateRange.start || !dateRange.end) {
+    output.innerHTML = '<div class="alert alert-warn">⚠ יש להגדיר טווח תאריכים בלשונית "הגדרות"</div>';
+    return;
+  }
+  if (!shiftTypes.length) {
+    output.innerHTML = '<div class="alert alert-warn">⚠ יש להגדיר לפחות סוג משמרת אחד</div>';
+    return;
+  }
+  if (!employees.length) {
+    output.innerHTML = '<div class="alert alert-warn">⚠ יש להגדיר לפחות עובד אחד</div>';
+    return;
+  }
+
+  const startDate = new Date(dateRange.start + 'T00:00:00');
+  const endDate = new Date(dateRange.end + 'T00:00:00');
+  if (startDate > endDate) {
+    output.innerHTML = '<div class="alert alert-warn">⚠ תאריך ההתחלה חייב להיות לפני תאריך הסיום</div>';
+    return;
+  }
+
+  // Track weekly counts and consecutive days
+  const weeklyCount = {}; // empId -> weekKey -> count
+  const totalCount = {}; // empId -> total shifts
+  const lastWorkDays = {}; // empId -> array of recent consecutive work dates
+  employees.forEach(emp => {
+    weeklyCount[emp.id] = {};
+    totalCount[emp.id] = 0;
+    lastWorkDays[emp.id] = [];
+  });
+
+  const schedule = []; // { date, shiftType, assignedEmployees, understaffed }
+  let understaffedCount = 0;
+
+  // Iterate days
+  for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+    const dateStr = d.toISOString().split('T')[0];
+    const dow = d.getDay();
+    const weekKey = getWeekKey(d);
+
+    const applicableShifts = shiftTypes.filter(s => s.applicableDays.includes(dow));
+
+    for (const shift of applicableShifts) {
+      // Find eligible employees
+      const eligible = employees.filter(emp => {
+        if (emp.constraints.unavailableWeekdays.includes(dow)) return false;
+        if (emp.constraints.unavailableDates.includes(dateStr)) return false;
+        const wc = (weeklyCount[emp.id][weekKey] || 0);
+        if (wc >= emp.maxShiftsPerWeek) return false;
+        // Check consecutive days
+        const consec = getConsecutiveDays(lastWorkDays[emp.id], dateStr);
+        if (consec >= emp.maxConsecutiveDays) return false;
+        return true;
+      });
+
+      // Sort: preferred shifts first, then by total count (fairness), then weekly count
+      eligible.sort((a, b) => {
+        const aP = a.constraints.preferredShiftIds.includes(shift.id) ? 0 : 1;
+        const bP = b.constraints.preferredShiftIds.includes(shift.id) ? 0 : 1;
+        if (aP !== bP) return aP - bP;
+        // Fairness: assign to those with fewer total shifts
+        return (totalCount[a.id] || 0) - (totalCount[b.id] || 0);
+      });
+
+      // Assign, respecting avoid constraints (soft — best effort)
+      const assigned = [];
+      const leftover = []; // those blocked by avoid constraint
+      for (const emp of eligible) {
+        if (assigned.length >= shift.requiredWorkers) break;
+        const hasConflict = assigned.some(ae =>
+          emp.constraints.avoidEmployeeIds.includes(ae.id) ||
+          ae.constraints.avoidEmployeeIds.includes(emp.id)
+        );
+        if (!hasConflict) {
+          assigned.push(emp);
+        } else {
+          leftover.push(emp);
+        }
+      }
+      // If still understaffed, fill from leftover (avoid constraint overridden)
+      if (assigned.length < shift.requiredWorkers) {
+        for (const emp of leftover) {
+          if (assigned.length >= shift.requiredWorkers) break;
+          if (!assigned.includes(emp)) assigned.push(emp);
+        }
+      }
+
+      // Update counts
+      assigned.forEach(emp => {
+        if (!weeklyCount[emp.id][weekKey]) weeklyCount[emp.id][weekKey] = 0;
+        weeklyCount[emp.id][weekKey]++;
+        totalCount[emp.id]++;
+        updateConsecutive(lastWorkDays[emp.id], dateStr);
+      });
+
+      const isUnder = assigned.length < shift.requiredWorkers;
+      if (isUnder) understaffedCount++;
+      schedule.push({ date: dateStr, shiftType: shift, assignedEmployees: assigned, understaffed: isUnder });
+    }
+  }
+
+  // Render results
+  renderScheduleResults(schedule, totalCount, understaffedCount, startDate, endDate);
+}
+
+function getConsecutiveDays(workDays, dateStr) {
+  if (!workDays.length) return 0;
+  const date = new Date(dateStr + 'T00:00:00');
+  let consec = 0;
+  let check = new Date(date);
+  check.setDate(check.getDate() - 1);
+  while (workDays.includes(check.toISOString().split('T')[0])) {
+    consec++;
+    check.setDate(check.getDate() - 1);
+  }
+  return consec;
+}
+
+function updateConsecutive(workDays, dateStr) {
+  if (!workDays.includes(dateStr)) workDays.push(dateStr);
+  // Keep only recent 30 days to save memory
+  if (workDays.length > 30) workDays.splice(0, workDays.length - 30);
+}
+
+function renderScheduleResults(schedule, totalCount, understaffedCount, startDate, endDate) {
+  const output = document.getElementById('schedule-output');
+  const maxCount = Math.max(...Object.values(totalCount), 1);
+  const totalShifts = schedule.length;
+  const dayCount = Math.round((endDate - startDate) / 86400000) + 1;
+
+  // Group schedule by date
+  const byDate = {};
+  schedule.forEach(slot => {
+    if (!byDate[slot.date]) byDate[slot.date] = [];
+    byDate[slot.date].push(slot);
+  });
+
+  // Stats
+  const statsHtml = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">${dayCount}</div><div class="stat-label">ימי שיבוץ</div></div>
+      <div class="stat-card"><div class="stat-num">${totalShifts}</div><div class="stat-label">סה"כ משמרות</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:${understaffedCount>0?'var(--red)':'var(--green)'}">${understaffedCount}</div><div class="stat-label">משמרות עם חוסר כ"א</div></div>
+      <div class="stat-card"><div class="stat-num">${state.employees.length}</div><div class="stat-label">עובדים מעורבים</div></div>
+    </div>`;
+
+  // Employee load bars
+  const loadHtml = `
+    <div class="card">
+      <div class="card-title">עומס לפי עובד</div>
+      ${state.employees.map(emp => {
+        const cnt = totalCount[emp.id] || 0;
+        const pct = maxCount > 0 ? Math.round(cnt / maxCount * 100) : 0;
+        return `<div class="emp-load-row">
+          <div class="emp-load-name">${escHtml(emp.name)}</div>
+          <div class="load-bar-wrap"><div class="load-bar" style="width:${pct}%"></div></div>
+          <div class="load-count">${cnt}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  // Warnings
+  let warnings = '';
+  if (understaffedCount > 0) {
+    warnings = `<div class="alert alert-warn">⚠ ${understaffedCount} משמרות לא מאוישות במלואן — ייתכן שיש מעט עובדים זמינים ביחס לדרישות</div>`;
+  } else {
+    warnings = `<div class="alert alert-success">✓ כל המשמרות אוישו בהצלחה לפי האילוצים</div>`;
+  }
+
+  // Schedule table
+  const shiftTypes = state.shiftTypes;
+  const dateKeys = Object.keys(byDate).sort();
+
+  // Group by week
+  const weeks = {};
+  dateKeys.forEach(dateStr => {
+    const wk = getWeekKey(dateStr);
+    if (!weeks[wk]) weeks[wk] = [];
+    weeks[wk].push(dateStr);
+  });
+
+  let tableHtml = `
+    <div class="card">
+      <div class="card-title">לוח משמרות</div>
+      <div class="export-row">
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">📥 ייצוא CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 הדפסה</button>
+      </div>
+      <div class="schedule-table-wrap">
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>תאריך</th>
+              <th>יום</th>
+              ${shiftTypes.map(s => `<th><span style="display:inline-flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block"></span>${escHtml(s.name)}<span style="font-weight:400;color:var(--text3)">${s.startTime}–${s.endTime}</span></span></th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>`;
+
+  Object.entries(weeks).forEach(([wkKey, dates]) => {
+    const wkStart = new Date(wkKey + 'T00:00:00');
+    const wkEnd = new Date(wkKey + 'T00:00:00'); wkEnd.setDate(wkEnd.getDate() + 6);
+    tableHtml += `<tr><td colspan="${2 + shiftTypes.length}" class="week-header">שבוע ${formatDateHe(wkStart)} – ${formatDateHe(wkEnd)}</td></tr>`;
+    dates.forEach(dateStr => {
+      const d = new Date(dateStr + 'T00:00:00');
+      const dow = d.getDay();
+      const daySlots = byDate[dateStr] || [];
+      const isRowUnder = daySlots.some(sl => sl.understaffed);
+      tableHtml += `<tr class="${isRowUnder ? 'understaffed' : ''}">
+        <td class="sched-date">${dateStr}</td>
+        <td class="sched-day">${DAYS_HE[dow]}</td>
+        ${shiftTypes.map(shift => {
+          const slot = daySlots.find(sl => sl.shiftType.id === shift.id);
+          if (!slot) return `<td style="color:var(--text3);font-size:11px">—</td>`;
+          const chips = slot.assignedEmployees.map(e => `<span class="emp-chip">${escHtml(e.name)}</span>`).join('');
+          const needed = slot.shiftType.requiredWorkers;
+          const got = slot.assignedEmployees.length;
+          const underBadge = got < needed ? `<span class="understaffed-badge">${got}/${needed}</span>` : '';
+          return `<td class="sched-cell">${chips}${underBadge}</td>`;
+        }).join('')}
+      </tr>`;
+    });
+  });
+
+  tableHtml += `</tbody></table></div></div>`;
+
+  output.innerHTML = warnings + statsHtml + loadHtml + tableHtml;
+
+  // Store schedule for export
+  window._lastSchedule = schedule;
+}
+
+// ─── CSV EXPORT ──────────────────────────────────────────────────────────
+function exportCSV() {
+  const schedule = window._lastSchedule;
+  if (!schedule) return;
+  const shiftTypes = state.shiftTypes;
+  let csv = '\uFEFF'; // BOM for Excel Hebrew support
+  csv += 'תאריך,יום';
+  shiftTypes.forEach(s => { csv += ',' + s.name + ' (' + s.startTime + '-' + s.endTime + ')'; });
+  csv += '\n';
+
+  const byDate = {};
+  schedule.forEach(sl => {
+    if (!byDate[sl.date]) byDate[sl.date] = [];
+    byDate[sl.date].push(sl);
+  });
+
+  Object.keys(byDate).sort().forEach(dateStr => {
+    const dow = new Date(dateStr + 'T00:00:00').getDay();
+    let row = dateStr + ',' + DAYS_HE[dow];
+    shiftTypes.forEach(shift => {
+      const slot = byDate[dateStr].find(sl => sl.shiftType.id === shift.id);
+      if (!slot) row += ',—';
+      else row += ',"' + slot.assignedEmployees.map(e => e.name).join(', ') + '"';
+    });
+    csv += row + '\n';
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'schedule.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatDateHe(d) {
+  return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+}
+
+// ─── INIT WITH DEMO DATA ─────────────────────────────────────────────────
+function initDemo() {
+  // Shift types
+  addShiftType({ name: 'בוקר', startTime: '07:00', endTime: '15:00', requiredWorkers: 2, applicableDays: [0,1,2,3,4], color: '#58a6ff' });
+  addShiftType({ name: 'אחר-הצהריים', startTime: '15:00', endTime: '23:00', requiredWorkers: 2, applicableDays: [0,1,2,3,4], color: '#3fb950' });
+  addShiftType({ name: 'שישי מקוצר', startTime: '07:00', endTime: '13:00', requiredWorkers: 1, applicableDays: [5], color: '#d29922' });
+
+  // Employees
+  addEmployee({ name: 'עמית לוי', maxShiftsPerWeek: 4, maxConsecutiveDays: 5, constraints: { unavailableWeekdays: [5,6], unavailableDates: [], preferredShiftIds: [1], avoidEmployeeIds: [] }});
+  addEmployee({ name: 'נועה כהן', maxShiftsPerWeek: 5, maxConsecutiveDays: 5, constraints: { unavailableWeekdays: [0], unavailableDates: [], preferredShiftIds: [2], avoidEmployeeIds: [] }});
+  addEmployee({ name: 'יוסי ישראלי', maxShiftsPerWeek: 5, maxConsecutiveDays: 5, constraints: { unavailableWeekdays: [], unavailableDates: [], preferredShiftIds: [], avoidEmployeeIds: [] }});
+  addEmployee({ name: 'מיה דוד', maxShiftsPerWeek: 3, maxConsecutiveDays: 4, constraints: { unavailableWeekdays: [1,3], unavailableDates: [], preferredShiftIds: [1], avoidEmployeeIds: [] }});
+  addEmployee({ name: 'רון אבני', maxShiftsPerWeek: 5, maxConsecutiveDays: 5, constraints: { unavailableWeekdays: [], unavailableDates: [], preferredShiftIds: [], avoidEmployeeIds: [1] }});
+
+  renderShiftTypes();
+  renderEmployees();
+}
+
+initDemo();
+</script>
+</body>
+</html>
